@@ -254,6 +254,12 @@
           "path": "courses/physique/ondes_hautes_frequences.js",
           "url": "courses/physique/ondes_hautes_frequences.js",
           "keywords": ["ultraviolet", "UV", "UVA", "UVB", "UVC", "rayons X", "rayons gamma", "photon", "énergie", "ionisant"]
+        },
+        {
+          "name": "Phénomènes physiques de la lumière",
+          "path": "courses/physique/phenomenes_lumiere.js",
+          "url": "courses/physique/phenomenes_lumiere.js",
+          "keywords": ["réflexion", "réfraction", "Snell-Descartes", "diffraction", "interférences", "polarisation", "optique"]
         }
       ]
     }
