@@ -226,6 +226,36 @@
           ]
         }
       ]
+    },
+    {
+      "path": "courses/physique",
+      "name": "Physique",
+      "lessons": [
+        {
+          "name": "Introduction au spectre électromagnétique",
+          "path": "courses/physique/spectre_electromagnetique.js",
+          "url": "courses/physique/spectre_electromagnetique.js",
+          "keywords": ["physique", "spectre électromagnétique", "ondes", "fréquence", "longueur d’onde"]
+        },
+        {
+          "name": "Ondes électromagnétiques de basses fréquences",
+          "path": "courses/physique/ondes_basses_frequences.js",
+          "url": "courses/physique/ondes_basses_frequences.js",
+          "keywords": ["ondes radio", "micro-ondes", "AM", "FM", "Wi-Fi", "fréquence", "bandes radio"]
+        },
+        {
+          "name": "La lumière visible : couleurs et fréquences",
+          "path": "courses/physique/lumiere_visible.js",
+          "url": "courses/physique/lumiere_visible.js",
+          "keywords": ["lumière visible", "couleurs", "longueur d’onde", "fréquence", "prisme", "dispersion", "vision"]
+        },
+        {
+          "name": "Ondes électromagnétiques de hautes fréquences",
+          "path": "courses/physique/ondes_hautes_frequences.js",
+          "url": "courses/physique/ondes_hautes_frequences.js",
+          "keywords": ["ultraviolet", "UV", "UVA", "UVB", "UVC", "rayons X", "rayons gamma", "photon", "énergie", "ionisant"]
+        }
+      ]
     }
   ]
 }
