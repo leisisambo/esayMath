@@ -130,8 +130,8 @@ textarea.input{resize:vertical;line-height:1.55;font-size:.8rem;min-height:12rem
 .fade-in{animation:pop .25s ease both}
 /* Sur téléphone, les dialogues s'ouvrent comme une feuille sous la barre d'onglets. */
 @media(max-width:640px){
-  .modal-back{inset:3.5rem 0 0;align-items:end;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
-  .modal{max-height:calc(100dvh - 4.5rem);border-radius:1.25rem 1.25rem 1rem 1rem}
+  .modal-back{inset:3.5rem 0 0;place-items:end center;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
+  .modal{width:100%;min-width:0;max-width:44rem;max-height:calc(100dvh - 4.5rem);border-radius:1.25rem 1.25rem 1rem 1rem}
   .modal-head{padding:1rem 1rem .55rem}
   .modal-body{padding:.55rem 1rem .85rem}
   .modal-foot{padding:.75rem 1rem 1rem;flex-wrap:wrap}
@@ -915,7 +915,7 @@ async function loadCatalog() {
 }
 function installedCatalogLesson(item) { return state.lessons.find(l => l.sourceUrl === item.url || l.sourcePath === item.path); }
 async function installCatalogLesson(item, button) {
-  button.disabled = true; button.textContent = 'Téléchargement…';
+  button.disabled = true; button.setAttribute('aria-label', 'Téléchargement en cours'); button.title = 'Téléchargement en cours';
   try {
     const response = await fetch(item.url, { cache: 'no-cache' }); if (!response.ok) throw new Error('Leçon inaccessible (' + response.status + ')');
     const script = await response.text();
@@ -925,7 +925,7 @@ async function installCatalogLesson(item, button) {
     const lesson = { ...(existing || {}), courseId: course.id, name: item.name, script, sourceUrl: item.url, sourcePath: item.path, keywords: item.keywords || [], catalogVersion: item.version || 1, updatedAt: Date.now() };
     if (existing) await DB.put('lessons', lesson); else { lesson.createdAt = Date.now(); await DB.add('lessons', lesson); }
     await loadState(); renderTree(); toast(existing ? 'Leçon mise à jour' : 'Leçon téléchargée');
-  } catch(e) { toast('Téléchargement impossible : ' + e.message, 'error'); button.disabled = false; button.textContent = 'Télécharger'; }
+  } catch(e) { toast('Téléchargement impossible : ' + e.message, 'error'); button.disabled = false; button.setAttribute('aria-label', 'Télécharger la leçon'); button.title = 'Télécharger la leçon'; }
 }
 async function checkLessonUpdates() {
   for (const course of state.catalog) for (const item of course.lessons || []) {
@@ -1064,7 +1064,7 @@ function openLessonLibrary() {
     const lessons = query.trim() && showAllSearchResults ? matches : matches.filter(item => item.courseIndex === activeIndex);
     viewport.innerHTML = lessons.length ? lessons.map(item => {
       const installed = installedCatalogLesson(item);
-      return `<article class="library-lesson"><span class="flex-1 min-w-0"><strong class="block text-sm">${esc(item.name)}</strong><span class="muted text-xs">${esc(item.courseName)}</span></span>${installed ? '<span class="badge">Installée</span>' : `<button type="button" class="btn btn-outline" data-library-download="${esc(item.path)}" style="padding:.5rem .7rem;font-size:.78rem">${icon('download')} Télécharger</button>`}</article>`;
+      return `<article class="library-lesson"><span class="flex-1 min-w-0"><strong class="block text-sm">${esc(item.name)}</strong><span class="muted text-xs">${esc(item.courseName)}</span></span>${installed ? '<span class="badge">Installée</span>' : `<button type="button" class="btn btn-outline" data-library-download="${esc(item.path)}" style="width:2.5rem;height:2.5rem;padding:0;font-size:.78rem" aria-label="Télécharger la leçon" title="Télécharger la leçon">${icon('download')}</button>`}</article>`;
     }).join('') : '<p class="muted text-sm py-8 text-center">Aucune leçon ne correspond à cette recherche.</p>';
   }
   function renderTabs() {
