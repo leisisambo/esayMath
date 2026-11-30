@@ -128,14 +128,23 @@ textarea.input{resize:vertical;line-height:1.55;font-size:.8rem;min-height:12rem
 .logo{width:2.25rem;height:2.25rem;border-radius:.8rem;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.15rem;background:linear-gradient(135deg,#6366f1,#8b5cf6 55%,#ec4899);box-shadow:0 8px 18px -8px #6366f1}
 #sidebar{transition:transform .3s ease}
 .fade-in{animation:pop .25s ease both}
+/* Sur téléphone, les dialogues s'ouvrent comme une feuille sous la barre d'onglets. */
+@media(max-width:640px){
+  .modal-back{inset:3.5rem 0 0;align-items:end;padding:.5rem .5rem max(.5rem,env(safe-area-inset-bottom))}
+  .modal{max-height:calc(100dvh - 4.5rem);border-radius:1.25rem 1.25rem 1rem 1rem}
+  .modal-head{padding:1rem 1rem .55rem}
+  .modal-body{padding:.55rem 1rem .85rem}
+  .modal-foot{padding:.75rem 1rem 1rem;flex-wrap:wrap}
+  .modal-error{margin:0 1rem .4rem}
+}
 </style>
 </head>
 <body>
 <div id="root" class="flex h-full overflow-hidden">
-  <div id="scrim" class="fixed inset-0 z-30 hidden md:hidden" style="background:rgba(8,12,22,.45)"></div>
+  <div id="scrim" class="fixed inset-0 z-30 hidden lg:hidden" style="background:rgba(8,12,22,.45)"></div>
 
   <!-- ====== MENU + COURS ====== -->
-  <aside id="sidebar" class="surface bd-r fixed md:static inset-y-0 left-0 z-40 w-[19rem] max-w-[85vw] shrink-0 flex flex-col -translate-x-full md:translate-x-0">
+  <aside id="sidebar" class="surface bd-r fixed lg:static inset-y-0 left-0 z-40 w-[19rem] max-w-[85vw] shrink-0 flex flex-col -translate-x-full lg:translate-x-0">
     <div class="flex items-center justify-between px-4 pt-4 pb-3">
       <div class="flex items-center gap-3">
         <div class="logo">∑</div>
@@ -164,7 +173,7 @@ textarea.input{resize:vertical;line-height:1.55;font-size:.8rem;min-height:12rem
   <!-- ====== ONGLETS ====== -->
   <main class="flex-1 min-w-0 flex flex-col">
     <header class="bd-b surface flex items-center gap-2 px-3 h-14 shrink-0">
-      <button id="btn-menu" class="icon-btn md:hidden"></button>
+      <button id="btn-menu" class="icon-btn lg:hidden"></button>
       <div id="tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1"></div>
     </header>
     <div id="panels" class="relative flex-1 min-h-0">
@@ -328,6 +337,22 @@ function iframeRuntime() {
   const setView = node => { app.replaceChildren(node); node.classList.add('view-in'); window.scrollTo(0, 0); };
   const loadingView = txt => h('div', 'center-box', '<div class="spinner"></div><p>' + (txt || 'Chargement…') + '</p>');
   function toast(msg) { const t = h('div', 'ftoast', msg); document.body.append(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2400); }
+
+  const lightbox = h('div', 'image-lightbox');
+  lightbox.setAttribute('role', 'dialog'); lightbox.setAttribute('aria-modal', 'true'); lightbox.setAttribute('aria-label', 'Image en plein écran');
+  const fullImage = h('img'); fullImage.alt = '';
+  const closeLightbox = h('button', '', '×'); closeLightbox.type = 'button'; closeLightbox.setAttribute('aria-label', 'Fermer l’image');
+  lightbox.append(fullImage, closeLightbox); document.body.append(lightbox);
+  function closeImage() { lightbox.classList.remove('open'); fullImage.removeAttribute('src'); }
+  app.addEventListener('click', e => {
+    const image = e.target.closest('.prose img');
+    if (!image || !app.contains(image)) return;
+    fullImage.src = image.currentSrc || image.src; fullImage.alt = image.alt || 'Image agrandie';
+    lightbox.classList.add('open'); closeLightbox.focus();
+  });
+  closeLightbox.addEventListener('click', closeImage);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeImage(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && lightbox.classList.contains('open')) closeImage(); });
 
   window.addEventListener('message', e => {
     const d = e.data || {};
@@ -793,6 +818,11 @@ body{background:var(--bg);color:var(--fg);font-family:Inter,ui-sans-serif,system
 .prose p{margin:.75rem 0}.prose strong{font-weight:700}
 .prose img{display:block;width:600px;height:340px;max-width:100%;object-fit:contain;margin:1.25rem auto}
 @media(max-width:640px){.prose img{width:90%;height:auto;margin:1rem auto}}
+.prose img{cursor:zoom-in}
+.image-lightbox{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(1rem,4vw,3rem);background:rgba(3,7,18,.94);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.image-lightbox.open{opacity:1;visibility:visible}
+.image-lightbox img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-out;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+.image-lightbox button{position:absolute;top:max(1rem,env(safe-area-inset-top));right:max(1rem,env(safe-area-inset-right));width:2.75rem;height:2.75rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(15,23,42,.65);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer}
 .prose ul,.prose ol{padding-left:1.5rem;margin:.75rem 0}.prose li{margin:.35rem 0}
 .prose code{font-family:'JetBrains Mono',monospace;background:var(--surface-2);padding:.1rem .4rem;border-radius:.4rem;font-size:.88em}
 .prose pre{background:var(--surface-2);border:1px solid var(--border);border-radius:1rem;padding:1rem;overflow:auto;margin:1rem 0}.prose pre code{background:none;padding:0}
@@ -967,7 +997,7 @@ $('#tree').addEventListener('click', async e => {
     $('.chev', courseEl).classList.toggle('open', open);
   } else if (act === 'add-lesson') lessonModal({ courseId: cid });
   else if (act === 'edit-lesson') lessonModal({ lesson: state.lessons.find(l => l.id === lid) });
-  else if (act === 'open') { openLesson(lid); if (innerWidth < 768) toggleSidebar(false); }
+  else if (act === 'open') { openLesson(lid); if (innerWidth < 1024) toggleSidebar(false); }
   else if (act === 'del-lesson') {
     const l = state.lessons.find(x => x.id === lid);
     if (await confirmDialog({ title: 'Supprimer la leçon ?', message: `« ${esc(l.name)} » et sa progression seront supprimées. L'historique des résultats est conservé.`, confirmLabel: 'Supprimer' })) {
